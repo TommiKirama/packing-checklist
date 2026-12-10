@@ -88,8 +88,8 @@ checks both.
    ```
 3. Clone and run:
    ```
-   git clone https://github.com/<M3-username>/<repo-name>.git
-   cd <repo-name>
+   git clone https://github.com/TommiKirama/packing-checklist.git
+   cd packing-checklist
    flutter pub get
    flutter run
    ```
