@@ -1,6 +1,7 @@
 # Team plan: Packing Checklist (Topic 24)
 
-Read this first, then open your own task sheet in `docs/tasks/`.
+**The full, step-by-step versions are the PDFs in `docs/pdf/`:** the Team
+Handout (everyone) and one lab sheet per member. This file is the short form.
 
 The rules come from two files: `topic-24-packing-checklist.pdf` and the
 grading sheet (`CSCI 4311 Group Project ... Grading Sheet.docx`).

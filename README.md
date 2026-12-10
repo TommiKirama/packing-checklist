@@ -7,8 +7,9 @@ doesn't get left at the hostel again. You keep a list of items per trip and
 tick them off as they go into the bag. Each trip chip shows how many of its
 items are packed, for example "2 of 3 packed".
 
-**Team members:** start with [docs/PLAN.md](docs/PLAN.md), then your own
-sheet in [docs/tasks/](docs/tasks/).
+**Team members:** read the handout [docs/pdf/00-Team-Handout.pdf](docs/pdf/00-Team-Handout.pdf),
+then follow your own lab sheet in [docs/pdf/](docs/pdf/) step by step.
+(`docs/PLAN.md` and `docs/tasks/` hold the same plan in short form.)
 
 ## How to run
 
