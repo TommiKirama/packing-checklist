@@ -3,6 +3,7 @@ import 'package:packing_checklist/models/pack_item.dart';
 import 'package:packing_checklist/screens/item_detail_screen.dart';
 import 'package:packing_checklist/screens/item_form_screen.dart';
 import 'package:packing_checklist/services/storage.dart';
+import 'package:packing_checklist/widgets/trip_chip.dart';
 
 // OWNER: Member 1 (List).
 // Core spec 1 (list screen), 2 (list of objects in state), 3 (read list).
@@ -16,6 +17,8 @@ class ChecklistScreen extends StatefulWidget {
 class _ChecklistScreenState extends State<ChecklistScreen> {
   List<PackItem> _items = [];
   bool _loading = true;
+  String _query = ''; // what is typed in the search box
+  String? _selectedTrip; // the tapped trip chip; null = every trip
 
   @override
   void initState() {
@@ -81,6 +84,21 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
+    // The twist: one chip per trip. Counts are worked out here, never stored.
+    final trips = _trips;
+    if (!trips.contains(_selectedTrip)) _selectedTrip = null; // trip deleted
+
+    // Search + trip filter, applied every time you type.
+    final q = _query.toLowerCase();
+    final visible = _items.where((i) {
+      final matchesTrip = _selectedTrip == null || i.trip == _selectedTrip;
+      final matchesText =
+          q.isEmpty ||
+          i.item.toLowerCase().contains(q) ||
+          i.trip.toLowerCase().contains(q);
+      return matchesTrip && matchesText;
+    }).toList();
+
     return Scaffold(
       appBar: AppBar(title: const Text('Packing Checklist')),
       floatingActionButton: FloatingActionButton.extended(
@@ -88,11 +106,65 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
         icon: const Icon(Icons.add),
         label: const Text('Add item'),
       ),
-      body: ListView(
-        padding: const EdgeInsets.only(bottom: 88),
-        children: _groupedTiles(_items),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+            child: TextField(
+              decoration: const InputDecoration(
+                hintText: 'Search items or trips',
+                prefixIcon: Icon(Icons.search),
+                border: OutlineInputBorder(),
+                isDense: true,
+              ),
+              onChanged: (v) => setState(() => _query = v),
+            ),
+          ),
+          // Trip-chips row. Tap a chip to filter, tap it again to clear.
+          SizedBox(
+            height: 84,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              itemCount: trips.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
+              itemBuilder: (context, index) {
+                final t = trips[index];
+                final total = _items.where((i) => i.trip == t).length;
+                final packed = _items
+                    .where((i) => i.trip == t && i.packed)
+                    .length;
+                return TripChip(
+                  trip: t,
+                  packed: packed,
+                  total: total,
+                  selected: _selectedTrip == t,
+                  onTap: () => setState(
+                    () => _selectedTrip = _selectedTrip == t ? null : t,
+                  ),
+                );
+              },
+            ),
+          ),
+          const Divider(height: 1),
+          Expanded(
+            child: visible.isEmpty
+                ? _emptyMessage()
+                : ListView(
+                    padding: const EdgeInsets.only(bottom: 88),
+                    children: _groupedTiles(visible),
+                  ),
+          ),
+        ],
       ),
     );
+  }
+
+  Widget _emptyMessage() {
+    final text = _items.isEmpty
+        ? 'Nothing to pack yet.\nTap "Add item" to start a list.'
+        : 'No items match your search.';
+    return Center(child: Text(text, textAlign: TextAlign.center));
   }
 
   // Items grouped under a small header for each trip.
