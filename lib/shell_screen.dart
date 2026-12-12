@@ -1,11 +1,40 @@
 import 'package:flutter/material.dart';
+import 'package:packing_checklist/screens/about_screen.dart';
 import 'package:packing_checklist/screens/checklist_screen.dart';
 
-// OWNER: Member 4 (Detail + Nav). See docs/tasks/m4-detail-nav.md
-// STUB: shows only the list. Member 4 adds the bottom nav with About.
-class ShellScreen extends StatelessWidget {
+class ShellScreen extends StatefulWidget {
   const ShellScreen({super.key});
 
   @override
-  Widget build(BuildContext context) => const ChecklistScreen();
+  State<ShellScreen> createState() => _ShellScreenState();
+}
+
+class _ShellScreenState extends State<ShellScreen> {
+  int _tab = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: IndexedStack(
+        index: _tab,
+        children: const [ChecklistScreen(), AboutScreen()],
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _tab,
+        onDestinationSelected: (i) => setState(() => _tab = i),
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.checklist_outlined),
+            selectedIcon: Icon(Icons.checklist),
+            label: 'Checklist',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.info_outline),
+            selectedIcon: Icon(Icons.info),
+            label: 'About',
+          ),
+        ],
+      ),
+    );
+  }
 }

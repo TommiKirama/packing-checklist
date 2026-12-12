@@ -1,13 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:packing_checklist/models/pack_item.dart';
 
-// OWNER: Member 4 (Detail + Nav). See docs/tasks/m4-detail-nav.md
-// STUB: Member 4 builds the real detail screen.
-// Agreed contract (do not change):
-//   - item      -> the real object from the list (edit it in place)
-//   - allItems  -> the whole list, to count items on the same trip
-//   - onChanged -> call after any change; the list screen redraws + saves
-//   - pops true when the item should be deleted
 class ItemDetailScreen extends StatelessWidget {
   const ItemDetailScreen({
     super.key,
@@ -24,7 +17,45 @@ class ItemDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Item details')),
-      body: Center(child: Text('Detail screen for "${item.item}": Member 4')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Text(item.item, style: Theme.of(context).textTheme.headlineSmall),
+          const SizedBox(height: 16),
+          Card(
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.numbers),
+                  title: const Text('Quantity'),
+                  trailing: Text(
+                    '${item.qty}',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+                ListTile(
+                  leading: Icon(
+                    item.essential ? Icons.priority_high : Icons.low_priority,
+                    color: item.essential ? Colors.red : null,
+                  ),
+                  title: const Text('Essential'),
+                  trailing: Text(item.essential ? 'Yes' : 'No'),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.flight_takeoff),
+                  title: const Text('Trip'),
+                  trailing: Text(item.trip),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.inventory_2_outlined),
+                  title: const Text('Packed'),
+                  trailing: Text(item.packed ? 'Yes' : 'No'),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
