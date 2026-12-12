@@ -73,6 +73,9 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
                 hintText: 'e.g. Laptop charger',
                 border: OutlineInputBorder(),
               ),
+              // Rule 1: item not empty.
+              validator: (v) =>
+                  (v?.trim().isEmpty ?? true) ? 'Item name is required' : null,
             ),
             const SizedBox(height: 16),
             TextFormField(
@@ -83,7 +86,25 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
                 hintText: 'e.g. Balik kampung, Dec',
                 border: OutlineInputBorder(),
               ),
+              // Rule 2: every item must belong to a trip.
+              validator: (v) =>
+                  (v?.trim().isEmpty ?? true) ? 'Trip is required' : null,
             ),
+            if (widget.trips.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: widget.trips
+                    .map(
+                      (t) => ActionChip(
+                        label: Text(t),
+                        onPressed: () => setState(() => _tripCtrl.text = t),
+                      ),
+                    )
+                    .toList(),
+              ),
+            ],
             const SizedBox(height: 16),
             TextFormField(
               controller: _qtyCtrl,
@@ -92,6 +113,14 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
                 labelText: 'Quantity',
                 border: OutlineInputBorder(),
               ),
+              // Rule 3: qty is a whole number, 1 to 99 (int.tryParse + range).
+              validator: (v) {
+                final n = int.tryParse(v?.trim() ?? '');
+                if (n == null) return 'Enter a whole number';
+                if (n < 1) return 'Quantity must be at least 1';
+                if (n > 99) return 'Quantity must be 99 or less';
+                return null;
+              },
             ),
             const SizedBox(height: 8),
             SwitchListTile(
