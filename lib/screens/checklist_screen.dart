@@ -1,15 +1,138 @@
 import 'package:flutter/material.dart';
+import 'package:packing_checklist/models/pack_item.dart';
+import 'package:packing_checklist/screens/item_detail_screen.dart';
+import 'package:packing_checklist/screens/item_form_screen.dart';
+import 'package:packing_checklist/services/storage.dart';
 
-// OWNER: Member 1 (List). See docs/tasks/m1-list.md
-// STUB: Member 1 builds the real list screen.
-class ChecklistScreen extends StatelessWidget {
+// OWNER: Member 1 (List).
+// Core spec 1 (list screen), 2 (list of objects in state), 3 (read list).
+class ChecklistScreen extends StatefulWidget {
   const ChecklistScreen({super.key});
 
   @override
+  State<ChecklistScreen> createState() => _ChecklistScreenState();
+}
+
+class _ChecklistScreenState extends State<ChecklistScreen> {
+  List<PackItem> _items = [];
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final items = await Storage.load();
+    setState(() {
+      _items = items;
+      _loading = false;
+    });
+  }
+
+  void _save() => Storage.save(_items);
+
+  // The Week 5 star toggle, now a checkbox: flip it, then save.
+  void _togglePacked(PackItem i) {
+    setState(() => i.packed = !i.packed);
+    _save();
+  }
+
+  // Every trip name once, in the order first seen.
+  List<String> get _trips => _items.map((i) => i.trip).toSet().toList();
+
+  Future<void> _addItem() async {
+    final item = await Navigator.push<PackItem>(
+      context,
+      MaterialPageRoute(builder: (_) => ItemFormScreen(trips: _trips)),
+    );
+    if (item == null) return; // user backed out
+    setState(() => _items.add(item));
+    _save();
+  }
+
+  Future<void> _openDetail(PackItem item) async {
+    final deleted = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ItemDetailScreen(
+          item: item,
+          allItems: _items,
+          onChanged: () {
+            setState(() {}); // redraw the list behind the detail page
+            _save();
+          },
+        ),
+      ),
+    );
+    if (deleted == true) {
+      setState(() => _items.remove(item));
+      _save();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Deleted "${item.item}"')));
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    if (_loading) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+
     return Scaffold(
       appBar: AppBar(title: const Text('Packing Checklist')),
-      body: const Center(child: Text('List screen: Member 1')),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _addItem,
+        icon: const Icon(Icons.add),
+        label: const Text('Add item'),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.only(bottom: 88),
+        children: _groupedTiles(_items),
+      ),
+    );
+  }
+
+  // Items grouped under a small header for each trip.
+  List<Widget> _groupedTiles(List<PackItem> visible) {
+    final tiles = <Widget>[];
+    for (final trip in _trips.where((t) => visible.any((i) => i.trip == t))) {
+      tiles.add(
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+          child: Text(
+            trip,
+            style: Theme.of(context).textTheme.titleSmall
+                ?.copyWith(color: Theme.of(context).colorScheme.primary),
+          ),
+        ),
+      );
+      for (final i in visible.where((i) => i.trip == trip)) {
+        tiles.add(_itemTile(i));
+      }
+    }
+    return tiles;
+  }
+
+  Widget _itemTile(PackItem i) {
+    return ListTile(
+      leading: Checkbox(value: i.packed, onChanged: (_) => _togglePacked(i)),
+      title: Text(
+        i.item,
+        style: i.packed
+            ? const TextStyle(
+                decoration: TextDecoration.lineThrough,
+                color: Colors.grey,
+              )
+            : null,
+      ),
+      subtitle: Text('Qty ${i.qty}${i.essential ? ' · Essential' : ''}'),
+      trailing: i.essential
+          ? const Icon(Icons.priority_high, color: Colors.red)
+          : null,
+      onTap: () => _openDetail(i),
     );
   }
 }
