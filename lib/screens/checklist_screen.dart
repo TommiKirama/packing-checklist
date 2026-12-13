@@ -4,6 +4,7 @@ import 'package:packing_checklist/screens/item_detail_screen.dart';
 import 'package:packing_checklist/screens/item_form_screen.dart';
 import 'package:packing_checklist/services/storage.dart';
 import 'package:packing_checklist/widgets/trip_chip.dart';
+import 'package:packing_checklist/widgets/stats_card.dart';
 
 // OWNER: Member 1 (List).
 // Core spec 1 (list screen), 2 (list of objects in state), 3 (read list).
@@ -99,6 +100,11 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
       return matchesTrip && matchesText;
     }).toList();
 
+    // E3 (Member 1): the stats card follows the selected trip chip.
+    final statsItems = _selectedTrip == null
+        ? _items
+        : _items.where((i) => i.trip == _selectedTrip).toList();
+
     return Scaffold(
       appBar: AppBar(title: const Text('Packing Checklist')),
       floatingActionButton: FloatingActionButton.extended(
@@ -108,6 +114,8 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
       ),
       body: Column(
         children: [
+          if (_items.isNotEmpty) // E3 (Member 1)
+            StatsCard(items: statsItems, label: _selectedTrip ?? 'All trips'),
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
             child: TextField(
