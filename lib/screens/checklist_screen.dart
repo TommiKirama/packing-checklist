@@ -5,6 +5,8 @@ import 'package:packing_checklist/screens/item_form_screen.dart';
 import 'package:packing_checklist/services/storage.dart';
 import 'package:packing_checklist/widgets/trip_chip.dart';
 import 'package:packing_checklist/widgets/stats_card.dart';
+import 'package:packing_checklist/utils/sort_items.dart';
+import 'package:packing_checklist/widgets/sort_menu_button.dart';
 
 // OWNER: Member 1 (List).
 // Core spec 1 (list screen), 2 (list of objects in state), 3 (read list).
@@ -20,6 +22,7 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
   bool _loading = true;
   String _query = ''; // what is typed in the search box
   String? _selectedTrip; // the tapped trip chip; null = every trip
+  SortBy _sortBy = SortBy.added; // E2 (Member 3)
 
   @override
   void initState() {
@@ -106,7 +109,16 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
         : _items.where((i) => i.trip == _selectedTrip).toList();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Packing Checklist')),
+      appBar: AppBar(
+        title: const Text('Packing Checklist'),
+        actions: [
+          // E2 (Member 3): sort menu.
+          SortMenuButton(
+            value: _sortBy,
+            onSelected: (s) => setState(() => _sortBy = s),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _addItem,
         icon: const Icon(Icons.add),
@@ -160,7 +172,7 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
                 ? _emptyMessage()
                 : ListView(
                     padding: const EdgeInsets.only(bottom: 88),
-                    children: _groupedTiles(visible),
+                    children: _groupedTiles(sortItems(visible, _sortBy)),
                   ),
           ),
         ],
