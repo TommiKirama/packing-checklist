@@ -21,21 +21,21 @@ class PackItem {
 
   // Week 8: object -> map, so it can be turned into JSON text and saved.
   Map<String, dynamic> toJson() => {
-        'item': item,
-        'trip': trip,
-        'qty': qty,
-        'packed': packed,
-        'essential': essential,
-      };
+    'item': item,
+    'trip': trip,
+    'qty': qty,
+    'packed': packed,
+    'essential': essential,
+  };
 
   // Week 8: map -> object, when reading the saved JSON back.
   factory PackItem.fromJson(Map<String, dynamic> json) => PackItem(
-        item: json['item'] as String,
-        trip: json['trip'] as String,
-        qty: json['qty'] as int,
-        packed: json['packed'] as bool,
-        essential: json['essential'] as bool,
-      );
+    item: json['item'] as String,
+    trip: json['trip'] as String,
+    qty: json['qty'] as int,
+    packed: json['packed'] as bool,
+    essential: json['essential'] as bool,
+  );
 
   // Used by the edit form: copy the edited values into this same object.
   void updateFrom(PackItem other) {
