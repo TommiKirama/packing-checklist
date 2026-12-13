@@ -1,11 +1,28 @@
+import 'dart:convert';
+
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:packing_checklist/data/sample_items.dart';
 import 'package:packing_checklist/models/pack_item.dart';
 
-// OWNER: Member 2 (Data). See docs/tasks/m2-data.md
-// STUB: load() gives the sample items and save() does nothing yet.
-// Other members can already call both; Member 2 makes them really save.
+// OWNER: Member 2 (Data).
+// Core spec 4: data survives a full restart (shared_preferences).
+// The whole list is stored as one JSON string under one key.
 class Storage {
-  static Future<List<PackItem>> load() async => sampleItems();
+  static const _key = 'pack_items';
 
-  static Future<void> save(List<PackItem> items) async {}
+  static Future<List<PackItem>> load() async {
+    final prefs = await SharedPreferences.getInstance();
+    final text = prefs.getString(_key);
+    if (text == null) return sampleItems(); // first run: dummy data
+    final list = jsonDecode(text) as List<dynamic>;
+    return list
+        .map((m) => PackItem.fromJson(m as Map<String, dynamic>))
+        .toList();
+  }
+
+  static Future<void> save(List<PackItem> items) async {
+    final prefs = await SharedPreferences.getInstance();
+    final text = jsonEncode(items.map((i) => i.toJson()).toList());
+    await prefs.setString(_key, text);
+  }
 }
