@@ -7,6 +7,7 @@ import 'package:packing_checklist/widgets/trip_chip.dart';
 import 'package:packing_checklist/widgets/stats_card.dart';
 import 'package:packing_checklist/utils/sort_items.dart';
 import 'package:packing_checklist/widgets/sort_menu_button.dart';
+import 'package:packing_checklist/widgets/swipe_to_delete.dart';
 
 // OWNER: Member 1 (List).
 // Core spec 1 (list screen), 2 (list of objects in state), 3 (read list).
@@ -44,6 +45,28 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
   void _togglePacked(PackItem i) {
     setState(() => i.packed = !i.packed);
     _save();
+  }
+
+  // E4 (Member 4): swipe removes the item at once; Undo puts it back
+  // in the same place.
+  void _swipeDelete(PackItem item) {
+    final index = _items.indexOf(item);
+    setState(() => _items.remove(item));
+    _save();
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('Deleted "${item.item}"'),
+          action: SnackBarAction(
+            label: 'Undo',
+            onPressed: () {
+              setState(() => _items.insert(index, item));
+              _save();
+            },
+          ),
+        ),
+      );
   }
 
   // Every trip name once, in the order first seen.
@@ -209,22 +232,27 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
   }
 
   Widget _itemTile(PackItem i) {
-    return ListTile(
-      leading: Checkbox(value: i.packed, onChanged: (_) => _togglePacked(i)),
-      title: Text(
-        i.item,
-        style: i.packed
-            ? const TextStyle(
-                decoration: TextDecoration.lineThrough,
-                color: Colors.grey,
-              )
+    return SwipeToDelete(
+      // E4 Member 4
+      dismissKey: ObjectKey(i),
+      onDeleted: () => _swipeDelete(i),
+      child: ListTile(
+        leading: Checkbox(value: i.packed, onChanged: (_) => _togglePacked(i)),
+        title: Text(
+          i.item,
+          style: i.packed
+              ? const TextStyle(
+                  decoration: TextDecoration.lineThrough,
+                  color: Colors.grey,
+                )
+              : null,
+        ),
+        subtitle: Text('Qty ${i.qty}${i.essential ? ' · Essential' : ''}'),
+        trailing: i.essential
+            ? const Icon(Icons.priority_high, color: Colors.red)
             : null,
+        onTap: () => _openDetail(i),
       ),
-      subtitle: Text('Qty ${i.qty}${i.essential ? ' · Essential' : ''}'),
-      trailing: i.essential
-          ? const Icon(Icons.priority_high, color: Colors.red)
-          : null,
-      onTap: () => _openDetail(i),
     );
   }
 }
