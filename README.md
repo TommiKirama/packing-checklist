@@ -27,30 +27,26 @@ added).
 
 ## Contribution
 
-<!-- M2 fills this in on Monday: one line from each member. -->
-
 | Member | Matric no. | What they built |
 |---|---|---|
-| MUHAMMAD ZULNAZMI RAFIQI BIN AZHARY | 2311687 | |
-| MUHAMMAD QHUDZAIREE BIN ZAINOL ABIDIN | 2311963 | |
-| 'ALI KARAMI BIN MAT SUKRI | 2312983 | |
-| MUHAMMAD IQBAL BIN ZULFIKRI | 2317077 | |
+| MUHAMMAD ZULNAZMI RAFIQI BIN AZHARY | 2311687 | List screen grouped by trip, tick to pack, search, trip-chips row with live packed count and tap-to-filter (twist), E3 Stats card |
+| MUHAMMAD QHUDZAIREE BIN ZAINOL ABIDIN | 2311963 | `PackItem` model with JSON, sample data, saving with shared_preferences, `TripChip` custom widget, About screen, README and recording |
+| 'ALI KARAMI BIN MAT SUKRI | 2312983 | Repo setup and starter project, add/edit form with validation (3 rules), E2 Sort menu |
+| MUHAMMAD IQBAL BIN ZULFIKRI | 2317077 | Bottom nav, item detail screen, delete with confirm dialog, edit button, trip progress bar, E4 Swipe to delete + Undo |
 
 ## Features checklist
 
-<!-- Tick each one only after seeing it work on the emulator. -->
-
-- [ ] 1. Four screens (list, detail, add/edit form, About) connected by bottom nav and Navigator
-- [ ] 2. Model class with 5 fields, list of objects held in state
-- [ ] 3. Full CRUD, delete with a confirm dialog
-- [ ] 4. Data survives a full restart (shared_preferences)
-- [ ] 5. Search as you type, plus filter by trip chip
-- [ ] 6. Form validation (3 rules)
-- [ ] 7. Custom widget reused in 2 places (`TripChip`)
-- [ ] Twist: packed count per trip, updating live
-- [ ] E2 Sort menu
-- [ ] E3 Stats card
-- [ ] E4 Swipe to delete + Undo
+- [x] 1. Four screens (list, detail, add/edit form, About) connected by bottom nav and Navigator
+- [x] 2. Model class with 5 fields, list of objects held in state
+- [x] 3. Full CRUD, delete with a confirm dialog
+- [x] 4. Data survives a full restart (shared_preferences)
+- [x] 5. Search as you type, plus filter by trip chip
+- [x] 6. Form validation (3 rules)
+- [x] 7. Custom widget reused in 2 places (`TripChip`)
+- [x] Twist: packed count per trip, updating live
+- [x] E2 Sort menu
+- [x] E3 Stats card
+- [x] E4 Swipe to delete + Undo
 
 ## The model
 
