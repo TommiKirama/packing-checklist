@@ -1,6 +1,8 @@
 # Packing Checklist
 
-CSCI 4311 Mobile Application Development, Group Project, Topic 24.
+CSCI 4311 Mobile Application Development, Group Project.
+
+**Section 2 · Team Pemuda Pixel · Topic 24 — Packing Checklist**
 
 An app for remembering what to pack for each trip, so the laptop charger
 doesn't get left at the hostel again. You keep a list of items per trip and
@@ -24,6 +26,10 @@ If the Android build fails with "Could not close incremental caches", the
 project and Flutter's package cache are on different drives. The line
 `kotlin.incremental=false` in `android/gradle.properties` fixes it (already
 added).
+
+## Demo video
+
+Full demo, all four members (unlisted): https://youtu.be/wYx6tsl9Bjk
 
 ## Contribution
 
