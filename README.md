@@ -71,3 +71,15 @@ Full demo, all four members (unlisted): https://youtu.be/wYx6tsl9Bjk
 1. Tick an item, add one, delete one.
 2. Stop the app fully (press `q` in the terminal, or swipe it away on the phone).
 3. Run it again. The changes and the chip counts are still there.
+
+## AI use
+
+We used Claude (Anthropic) to help plan the work and to write starter code,
+lab sheets and documentation. Every member built, tested and can explain
+their own part. Each member's signed AI declaration form is in
+[docs/declarations](docs/declarations/):
+
+- ['Ali Karami Bin Mat Sukri](docs/declarations/AI-Declaration-Ali-2312983.pdf)
+- [Muhammad Qhudzairee Bin Zainol Abidin](docs/declarations/AI-Declaration-Qhudzairee-2311963.pdf)
+- [Muhammad Zulnazmi Rafiqi Bin Azhary](docs/declarations/AI-Declaration-Zulnazmi-2311687.pdf)
+- [Muhammad Iqbal Bin Zulfikri](docs/declarations/AI-Declaration-Iqbal-2317077.pdf)
